@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Calibration, SatelliteState } from '@/domain/types'
 import { createArOverlay } from '@/scene/ArOverlay'
 import { isSimMode } from '@/sensors/sim'
+import { SkyLabels } from '@/ui/SkyLabels'
 
 type Props = {
   states: SatelliteState[]
@@ -17,19 +18,29 @@ export function ArView({ states, heading, pitch, cal, selected, onPick }: Props)
   const videoRef = useRef<HTMLVideoElement>(null)
   const overlayRef = useRef<ReturnType<typeof createArOverlay> | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
+  const [aspect, setAspect] = useState(9 / 16)
 
   useEffect(() => {
     const shell = shellRef.current
     if (!shell) return
     const w = shell.clientWidth
     const h = shell.clientHeight
+    setAspect(w / h || 9 / 16)
     const overlay = createArOverlay(w, h, cal.fovVerticalDeg)
     overlayRef.current = overlay
     shell.appendChild(overlay.dom)
     overlay.dom.className = 'ar-overlay-canvas'
     overlay.dom.style.pointerEvents = 'none'
 
+    const ro = new ResizeObserver(() => {
+      const nw = shell.clientWidth
+      const nh = shell.clientHeight
+      setAspect(nw / nh || 9 / 16)
+    })
+    ro.observe(shell)
+
     return () => {
+      ro.disconnect()
       overlay.dispose()
       overlay.dom.remove()
     }
@@ -75,19 +86,29 @@ export function ArView({ states, heading, pitch, cal, selected, onPick }: Props)
     const shell = shellRef.current
     const overlay = overlayRef.current
     if (!shell || !overlay) return
+    let raf = 0
     const loop = () => {
       overlay.resize(shell.clientWidth, shell.clientHeight)
       overlay.setOrientation(heading, pitch)
       overlay.render(states, selected)
-      requestAnimationFrame(loop)
+      raf = requestAnimationFrame(loop)
     }
-    const id = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(id)
+    raf = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(raf)
   }, [states, heading, pitch, selected])
 
   return (
     <div className={`ar-shell ${isSimMode() ? 'ar-sim-sky' : ''}`} ref={shellRef}>
       <video ref={videoRef} className="ar-video" playsInline muted autoPlay />
+      <SkyLabels
+        states={states}
+        heading={heading}
+        pitch={pitch}
+        cal={cal}
+        aspect={aspect}
+        selected={selected}
+        onPick={onPick}
+      />
       <button
         type="button"
         className="ar-hit"

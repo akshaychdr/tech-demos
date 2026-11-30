@@ -9,6 +9,7 @@ import { DesktopView } from '@/ui/DesktopView'
 import { Hud } from '@/ui/Hud'
 import { PassList } from '@/ui/PassList'
 import { SatelliteCard } from '@/ui/SatelliteCard'
+import { CalibrationSheet } from '@/ui/CalibrationSheet'
 import { findPasses } from '@/domain/passes'
 import {
   headingFromEvent,
@@ -22,6 +23,7 @@ import { isSimMode, SIM_OBSERVER, simOrientation } from '@/sensors/sim'
 type Phase = 'welcome' | 'live'
 
 const DEFAULT_CAL: Calibration = { headingOffsetDeg: 0, fovVerticalDeg: 62 }
+const CAL_INTRO_KEY = 'look-up-cal-intro-v1'
 
 function useDesktopFallback() {
   const [desktop] = useState(() =>
@@ -38,6 +40,7 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [observer, setObserver] = useState<Observer | null>(sim ? SIM_OBSERVER : null)
   const [cal, setCal] = useState<Calibration>(DEFAULT_CAL)
+  const [calOpen, setCalOpen] = useState(false)
   const [heading, setHeading] = useState(0)
   const [pitch, setPitch] = useState(35)
   const [selected, setSelected] = useState<number | null>(null)
@@ -82,8 +85,15 @@ export default function App() {
     } else {
       setObserver(SIM_OBSERVER)
     }
+    const seenIntro = localStorage.getItem(CAL_INTRO_KEY)
+    setCalOpen(!seenIntro)
     setPhase('live')
   }, [catalog, observer, sim])
+
+  const closeCal = useCallback(() => {
+    localStorage.setItem(CAL_INTRO_KEY, '1')
+    setCalOpen(false)
+  }, [])
 
   useEffect(() => {
     if (phase !== 'live') return
@@ -152,12 +162,12 @@ export default function App() {
         <Hud
           heading={heading}
           dataEpoch={ready.fetchedAt}
-          cal={cal}
-          onCalChange={(p) => setCal((c) => ({ ...c, ...p }))}
           states={frameStates}
+          onOpenCal={() => setCalOpen(true)}
         />
       ) : null}
-      {passes.length ? <PassList passes={passes} title="Next passes" /> : null}
+      <CalibrationSheet open={calOpen} cal={cal} onChange={(p) => setCal((c) => ({ ...c, ...p }))} onClose={closeCal} />
+      <PassList passes={passes} />
       {picked ? <SatelliteCard sat={picked} onClose={() => setSelected(null)} /> : null}
     </div>
   )

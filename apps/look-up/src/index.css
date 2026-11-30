@@ -197,128 +197,303 @@ body {
   cursor: pointer;
 }
 
-.hud {
+.hud-layer {
   position: absolute;
-  top: env(safe-area-inset-top, 0);
-  left: 0;
-  right: 0;
-  padding: 0.75rem 1rem;
-  display: grid;
-  gap: 0.35rem;
+  inset: 0;
   pointer-events: none;
+  z-index: 4;
 }
 
 .hud-compass {
-  width: 4.5rem;
-  height: 4.5rem;
+  position: absolute;
+  top: max(0.65rem, env(safe-area-inset-top));
+  right: max(0.65rem, env(safe-area-inset-right));
+  width: 2.65rem;
+  height: 2.65rem;
   border: 1px solid var(--border);
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--card);
-  backdrop-filter: blur(12px);
+  background: oklch(0.14 0.03 250 / 72%);
+  backdrop-filter: blur(10px);
   transform: rotate(var(--heading));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hud-needle {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 0.9rem;
+  height: 0.9rem;
   transform: rotate(-45deg);
   color: var(--primary);
 }
 
 .hud-heading {
   position: absolute;
-  bottom: -1.35rem;
-  font-size: 0.72rem;
-  opacity: 0.8;
-  transform: rotate(calc(-1 * var(--heading)));
+  bottom: -1.1rem;
+  left: 50%;
+  transform: translateX(-50%) rotate(calc(-1 * var(--heading)));
+  font-size: 0.62rem;
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
 }
 
-.hud-epoch {
-  font-size: 0.68rem;
-  opacity: 0.55;
-  margin: 0.25rem 0 0;
-}
-
-.hud-cal {
+.hud-cal-btn {
+  position: absolute;
+  top: max(0.65rem, env(safe-area-inset-top));
+  right: calc(max(0.65rem, env(safe-area-inset-right)) + 3.15rem);
   pointer-events: auto;
-  display: grid;
-  gap: 0.35rem;
-  max-width: 14rem;
-  font-size: 0.72rem;
+  background: oklch(0.14 0.03 250 / 72%);
+  backdrop-filter: blur(10px);
 }
 
-.hud-cal label {
-  display: grid;
-  gap: 0.15rem;
-}
-
-.hud-cal input {
-  width: 100%;
+.hud-footer-chip {
+  position: absolute;
+  left: 50%;
+  bottom: max(4.25rem, calc(env(safe-area-inset-bottom) + 3.5rem));
+  transform: translateX(-50%);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  opacity: 0.45;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid oklch(0.8 0.04 230 / 12%);
+  background: oklch(0.12 0.02 250 / 55%);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
 }
 
 .hud-iss-arrow {
   position: absolute;
-  top: 50%;
+  top: 42%;
   right: 1rem;
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   font-weight: 600;
+  opacity: 0.85;
   transform: rotate(var(--bear));
+  text-shadow: 0 0 12px oklch(0.2 0.05 250);
 }
 
-.pass-panel {
+.sky-labels {
   position: absolute;
-  bottom: env(safe-area-inset-bottom, 0);
-  left: 0;
-  right: 0;
-  padding: 0.75rem 1rem 1.25rem;
-  background: linear-gradient(0deg, oklch(0.1 0.03 250 / 92%), transparent);
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.sky-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
   pointer-events: auto;
+  border: none;
+  font: 500 0.68rem/1.2 var(--font-sans);
+  letter-spacing: 0.02em;
+  color: oklch(0.95 0.02 235);
+  padding: 0.18rem 0.45rem;
+  border-radius: 0.25rem;
+  background: oklch(0.12 0.03 250 / 70%);
+  border: 1px solid oklch(0.75 0.05 230 / 22%);
+  backdrop-filter: blur(6px);
+  white-space: nowrap;
+  max-width: 42vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.4s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.pass-panel h2 {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  opacity: 0.6;
-  margin: 0 0 0.5rem;
+.sky-label:active {
+  transform: translate(-50%, -50%) scale(0.97);
 }
 
-.pass-panel ol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.cal-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: oklch(0.05 0.02 250 / 55%);
   display: grid;
-  gap: 0.45rem;
+  align-items: end;
+  animation: fade-in 0.25s ease;
 }
 
-.pass-panel li {
+.cal-sheet {
+  pointer-events: auto;
+  margin: 0.75rem;
+  padding: 1rem 1.1rem 1.25rem;
+  border-radius: calc(var(--radius) * 1.4);
+  border: 1px solid var(--border);
+  background: oklch(0.16 0.03 252 / 96%);
+  backdrop-filter: blur(16px);
+  animation: slide-up 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cal-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.cal-sheet-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.cal-sheet-lead {
+  margin: 0 0 0.85rem;
+  font-size: 0.82rem;
+  color: var(--muted-foreground);
+  line-height: 1.45;
+}
+
+.cal-row {
   display: grid;
   grid-template-columns: 1fr auto;
-  font-size: 0.82rem;
-  gap: 0.15rem 0.5rem;
+  gap: 0.35rem 0.5rem;
+  align-items: center;
+  font-size: 0.78rem;
+  margin-bottom: 0.65rem;
+}
+
+.cal-row input {
+  grid-column: 1 / -1;
+}
+
+.cal-val {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+  font-size: 0.72rem;
+}
+
+.cal-done {
+  width: 100%;
+  margin-top: 0.35rem;
+  border-radius: 999px;
+}
+
+.pass-sheet {
+  position: absolute;
+  left: 0.65rem;
+  right: 0.65rem;
+  bottom: max(0.55rem, env(safe-area-inset-bottom));
+  z-index: 5;
+  border-radius: calc(var(--radius) * 1.2);
+  border: 1px solid var(--border);
+  background: oklch(0.14 0.03 250 / 88%);
+  backdrop-filter: blur(14px);
+  pointer-events: auto;
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  max-height: 4.6rem;
+}
+
+.pass-sheet--open {
+  max-height: 14rem;
+}
+
+.pass-sheet-head {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.65rem 0.75rem;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pass-sheet-primary {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.pass-kicker {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  opacity: 0.5;
 }
 
 .pass-name {
   font-weight: 600;
+  font-size: 0.86rem;
 }
 
 .pass-eta {
   color: var(--primary);
   font-variant-numeric: tabular-nums;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.pass-chev {
+  width: 1rem;
+  height: 1rem;
+  opacity: 0.55;
+  transition: transform 0.3s ease;
+}
+
+.pass-chev--open {
+  transform: rotate(180deg);
+}
+
+.pass-sheet-mini {
+  margin: 0;
+  padding: 0 0.75rem 0.65rem;
+  font-size: 0.72rem;
+  opacity: 0.55;
+}
+
+.pass-sheet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0.75rem 0.75rem;
+  display: grid;
+  gap: 0.45rem;
+  border-top: 1px solid oklch(0.8 0.04 230 / 12%);
+  padding-top: 0.55rem;
+}
+
+.pass-sheet-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  font-size: 0.8rem;
+  gap: 0.1rem 0.5rem;
 }
 
 .pass-meta {
   grid-column: 1 / -1;
-  opacity: 0.55;
-  font-size: 0.75rem;
+  opacity: 0.5;
+  font-size: 0.72rem;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(12px);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 .sat-card {
   position: absolute;
   left: 50%;
-  bottom: 30%;
+  bottom: 42%;
   transform: translateX(-50%);
   width: min(22rem, 92vw);
   padding: 1rem 1.15rem;
