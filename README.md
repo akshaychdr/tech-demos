@@ -23,3 +23,4 @@ bun run dev
 | ikea-eket-3d | IKEA 3D Assembly Dataset — EKET 2-drawer cabinet (00333947) | 2026-10-26 | TBD |
 | backchannel-cue | Backchannel Cue 32M — a listener answers the pauses ([KoljaB/backchannel-cue-32m](https://huggingface.co/KoljaB/backchannel-cue-32m)) | 2026-11-02 | [#8](https://github.com/akshaychdr/tech-demos/pull/8) |
 | anatomy-mirror | Anatomy Mirror v2 — face bones and muscles in the browser | 2026-11-21 | [#9](https://github.com/akshaychdr/tech-demos/pull/9) |
+| look-up | Look Up — live satellite AR sky map with ISS pass countdown | 2026-11-30 | TBD |
